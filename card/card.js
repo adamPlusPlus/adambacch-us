@@ -20,6 +20,7 @@
     website: '<svg viewBox="0 0 64 64"><rect x="12" y="4" width="40" height="56" rx="6" fill="currentColor" opacity=".18"/><rect x="12" y="4" width="40" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="3.5"/><text x="32" y="42" font-family="Arial,sans-serif" font-weight="900" font-size="24" text-anchor="middle" fill="currentColor">AB</text></svg>',
     resume: '<svg class="stroke" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h7M9 16.5h7M9 9.5h2.5"/></svg>',
     portfolio: '<svg class="stroke" viewBox="0 0 24 24"><path d="M3 15c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 19c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/><path d="M12 3v7M9 7l3-4 3 4"/></svg>',
+    share: '<svg class="stroke" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .45 4.1 1.3M18 13v8M14 17h8"/></svg>',
     // for visitors' own cards (make.js)
     instagram: '<svg class="stroke" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M18.9 2H22l-7.4 8.5L23 22h-6.8l-5.3-6.9L4.8 22H1.7l7.9-9.1L1.5 2h6.9l4.8 6.3zm-1.2 18h1.9L7.4 3.9H5.4z"/></svg>',
@@ -42,6 +43,8 @@
     { id: "email", label: "Email", open: "mailto:" + EMAIL, kind: "app", c: "#ea580c", sub: EMAIL },
     { id: "github", label: "GitHub", open: "https://github.com/adamPlusPlus", c: "#24292f", sub: "github.com/adamPlusPlus" },
     { id: "resume", label: "Résumé", open: "/resume/Adam_Bacchus_Resume.pdf", c: "#4c1d95", sub: "Adam_Bacchus_Resume.pdf" },
+    // the other direction: a short form (share/) where someone sends Adam their details
+    { id: "share", label: "Give Adam your contact", open: "/card/share/", c: "linear-gradient(135deg,#0e7490,#7b5cff)", wide: true, sub: "Scan to send Adam your name and number" },
   ];
   var VCF_NAME = "Adam Bacchus.vcf", WHO = "Adam Bacchus";
 
@@ -325,16 +328,16 @@
   var tiles = $("#tiles");
   LINKS.forEach(function (l, i) {
     var b = document.createElement("div");
-    var isSig = l.kind === "signature", grows = l.id === "contact" || isSig, lab = labelOf(l);
+    var isSig = l.kind === "signature", grows = l.id === "contact" || l.wide || isSig, lab = labelOf(l);
     l.display = lab.text;
-    b.className = "tile" + (l.big ? " big" : "") + (grows ? " grows" : "") + (isSig ? " sig" : "") + (l.feature ? " feature" : "") + lab.cls;
+    b.className = "tile" + (l.big ? " big" : "") + (l.wide ? " wide" : "") + (grows ? " grows" : "") + (isSig ? " sig" : "") + (l.feature ? " feature" : "") + lab.cls;
     b.tabIndex = 0;
     b.setAttribute("role", "button");
     b.setAttribute("aria-label", isSig ? "Email signature: tap to show it large, press and hold to copy it" : lab.text + ": tap to show its QR code, press and hold to open");
     b.style.setProperty("--c", l.c);
     if (l.fg) b.style.setProperty("--fg", l.fg);
     b.style.setProperty("--i", i);
-    var zoom = isSig ? '<button type="button" class="sigcopy">Copy</button>' : l.id === "contact" ? "" : '<button type="button" class="zoom" aria-label="Show ' + esc(lab.text) + ' full screen" title="Full screen">⤢</button>';
+    var zoom = isSig ? '<button type="button" class="sigcopy">Copy</button>' : l.wide ? '<button type="button" class="sigcopy">Open the form ↗</button>' : l.id === "contact" ? "" : '<button type="button" class="zoom" aria-label="Show ' + esc(lab.text) + ' full screen" title="Full screen">⤢</button>';
     b.innerHTML = '<span class="in"><span class="side logo">' + ICON[l.icon || l.id] + (lab.own ? lab.html : '<span class="lbl">' + lab.html + "</span>") + "</span>" +
       '<span class="side qr">' + (isSig ? '<span class="code sigbox">' + l.sig + "</span>" : '<span class="code">' + (QR[l.id] || "") + "</span>") + '<span class="row"><span class="lbl">' + esc(lab.text) + "</span>" + zoom + "</span></span></span>";
     tiles.appendChild(b);
@@ -342,7 +345,8 @@
     if (sc) {
       sc.addEventListener("pointerup", function (e) { e.stopPropagation(); });
       sc.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-      sc.addEventListener("click", function (e) { e.stopPropagation(); copySig(l, b); });
+      sc.addEventListener("click", function (e) { e.stopPropagation(); if (isSig) copySig(l, b); else openLink(l); });
+      if (l.wide) sc.addEventListener("keydown", function (e) { e.stopPropagation(); });
     }
     if (z) {
       z.addEventListener("pointerup", function (e) { e.stopPropagation(); });
@@ -370,7 +374,7 @@
     var side = Math.min(box.width, box.height);
     if (on) {
       if (!slot) {
-        slot = document.createElement("div"); slot.className = "tile-slot" + (b.classList.contains("big") ? " big" : "");
+        slot = document.createElement("div"); slot.className = "tile-slot" + (b.classList.contains("big") ? " big" : "") + (b.classList.contains("wide") ? " wide" : "");
         b.parentNode.insertBefore(slot, b);
         b.classList.add("grown");
         place(b, r.left - box.left, r.top - box.top, r.width, r.height);
@@ -379,7 +383,7 @@
       tiles.classList.add("has-grown");
       b.classList.add("open");
       place(b, (box.width - side) / 2, (box.height - side) / 2, side, side);
-      bm("card-qr", "contact-big");
+      bm("card-qr", b.classList.contains("wide") ? "share-big" : "contact-big");
       if (!lock && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(function (x) { lock = x; }).catch(function () {});
     } else {
       tiles.classList.remove("has-grown");

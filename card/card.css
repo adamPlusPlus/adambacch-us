@@ -633,3 +633,23 @@ dialog.mk [hidden] { display: none !important; }
 .mk-artpick { all: unset; cursor: pointer; display: grid; gap: 4px; justify-items: center; border-radius: 12px; padding: 4px; border: 2px solid transparent; font: 700 12px var(--sans); color: var(--text); }
 .mk-artpick img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; }
 .mk-artpick.on, .mk-artpick:focus-visible { border-color: var(--yellow); }
+
+/* ---------- "Give Adam your contact": a bar under the grid; its code grows over the grid like Save contact ---------- */
+.tile.wide:not(.grown), .tile-slot.wide { grid-column: 1 / -1; aspect-ratio: auto; height: 72px; }
+.tile.wide .logo { grid-auto-flow: column; justify-content: center; align-items: center; gap: 12px; }
+.tile.wide .logo svg { width: 32px; height: 32px; }
+.tile.wide .logo .lbl { position: static; font-size: 17px; }
+.tile.wide:not(.grown) .qr { visibility: hidden; } /* too short for a code until it grows */
+.tile.wide.grown .qr .lbl { white-space: normal; line-height: 1.2; }
+@media (orientation: landscape) {
+  .tiles:has(.wide) { width: min(100%, calc(100dvh - 300px), 640px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tiles:has(.wide) { width: min(100%, calc(100dvh - 118px)); } /* the squares keep their size; the bar scrolls into view */
+  .tile.wide:not(.grown), .tile-slot.wide { height: 40px; }
+  .tile.wide .logo svg { width: 20px; height: 20px; }
+  .tile.wide .logo .lbl { font-size: 13px; }
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  .tiles:has(.wide) { width: min(100%, calc(100dvh - 350px), 680px); }
+}

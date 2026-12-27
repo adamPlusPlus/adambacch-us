@@ -1,0 +1,21 @@
+/* adambacch.us/card/share: the short form behind the card's "Give Adam your contact" code. Colours come from ../card.css. */
+.sh { position: relative; z-index: 1; width: min(100%, 460px); min-height: 100dvh; margin: 0 auto; display: grid; align-content: center;
+  padding: max(24px, env(safe-area-inset-top)) var(--pad) max(24px, env(safe-area-inset-bottom)); }
+.sh form, .sh section { display: grid; gap: 16px; }
+.sh [hidden] { display: none; }
+.sh section:focus { outline: none; }
+.sh h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.sh-lead { margin: -6px 0 4px; font-size: 16px; line-height: 1.4; color: var(--muted); }
+.sh label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+.sh input { width: 100%; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28); background: var(--ink-2); color: var(--text); font: 500 17px var(--sans); }
+.sh input:focus-visible, .sh-send:focus-visible, .sh a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.sh input[aria-invalid="true"] { border-color: #ff8f8f; }
+.sh .sh-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sh-err { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: #ffb0b0; }
+.sh-err:empty { display: none; }
+.sh-err a { color: var(--text); }
+.sh-send { display: grid; place-items: center; min-height: 54px; border: 0; border-radius: 14px; background: var(--yellow); color: #1a1206; font: 800 17px var(--sans); text-decoration: none; cursor: pointer; }
+.sh-send:disabled { opacity: .6; cursor: default; }
+.sh-why { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.sh-why a, .sh-more { color: var(--text); }
+.sh-more { justify-self: center; padding: 12px; font-size: 15px; }
